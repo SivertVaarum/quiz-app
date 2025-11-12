@@ -1,0 +1,42 @@
+@startuml
+
+class QuizBackendController {
+  + {static} QUIZ_SERVICE_PATH: String
+  - quizService: QuizBackendService
+  + listQuizzes(): List<String>
+  + getQuiz(quizName: String): Quiz
+  + saveQuiz(quizName: String, quiz: Quiz): void
+  + deleteQuiz(quizName: String): void
+}
+
+class QuizBackendService {
+  - quizStorage: QuizStorage
+  + listQuizzes(): List<String>
+  + getQuiz(quizName: String): Quiz
+  + saveQuiz(quiz: Quiz): void
+  + deleteQuiz(quizName: String): void
+}
+
+class QuizBackendConfiguration {
+  - {static} APP_NAME: String
+  - {static} SAVE_DIR: String
+  + quizStorage(): QuizStorage
+}
+
+class QuizStorage {
+  - ObjectMapper: mapper
+  - List<Quiz> quizList
+  - Map<String, String> quizFileMap
+  - File savePath
+  + getQuizNameList(): List<String>
+  + getQuiz(name: String): Optional<Quiz>
+  + save(quiz: Quiz): void
+  + delete(name: String): void
+  # load(file: File): Optional<Quiz>
+}
+
+QuizBackendController o-- QuizBackendService
+QuizBackendService *-- QuizStorage
+QuizBackendConfiguration ..> QuizStorage : "creates"
+
+@enduml

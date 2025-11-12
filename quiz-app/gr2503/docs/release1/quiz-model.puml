@@ -1,0 +1,83 @@
+@startuml quiz-model
+interface Iterable {
+    +next():Object
+    +hasNext():bool
+}
+class Quiz{
+    -String name
+    -List<Question> questions
+    +getName():String
+    +iterator():Iterator<Question>
+    +getQuestions():List<Question>
+}
+class Question{
+    -String question
+    -UUID correctOptionId
+    -Option[] options
+    + getCorrectOption():Option
+    + getOptions():Option[]
+    + getQuestion():String
+}
+class Option{
+    -String optionString
+    -UUID id
+    +getOptionString():String
+    +getId():UUID
+}
+class QuizSession{
+    -QuizSession()
+    +getInstance():QuizSession
+    +getCurrentQuestion():Question
+}
+class QuizLoader{
+    + save(Quiz quiz, String filename)
+    + save(Quiz quiz)
+    + load() : Quiz 
+}
+interface Controller{}
+class HomeController{
+    -Button loadButton
+    -QuizSession context {readOnly}
+    -getFile():File
+    +handleLoadQuiz()
+    
+}
+class PrimaryController{
+    -Label questionLabel1
+    -Label feedBackLabel1
+    -Button answer1
+    -Button answer2
+    -Button answer3
+    -Button answer4
+    -Button nextButton
+    -QuizSession session : {readOnly}
+    -GameViewRenderer viewRenderer
+    -boolean answered
+    +initialize(URL location, ResourceBundle resources)
+    +handleAnswer(ActionEvent event)
+    +handleNext(ActionEvent event)
+    -render()
+
+}
+class GameViewRenderer{
+    -List<Button> answerButtons
+    -Label QuestionLabel
+    -Label feedBackLabel
+    -Button nextButton
+    +renderAnswerButtons(Option[] options, boolean answered)
+    +renderFinished(int score, int total)
+    +renderFeedbacklabel(boolean answered, boolean isCorrect)
+    +renderQuestionLabel(Question question)
+    +renderNextButton(boolean answered)
+}
+
+QuizSession --o QuizLoader : 1..1
+Controller <|.. HomeController
+Controller <|.. PrimaryController
+Quiz --o Question : 1..*
+PrimaryController --* QuizSession : 1..1
+PrimaryController --* GameViewRenderer : 1..1
+Iterable <|.. Quiz : Implements Iterable<Question>
+Option o-- Question : 0..4
+QuizSession --o Quiz : 0..1
+@enduml

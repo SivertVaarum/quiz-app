@@ -1,0 +1,204 @@
+@startuml quiz-model-v3
+
+left to right direction
+
+package client-logic{
+  class QuizFactory {
+    -List<Question> questions
+    -int editingIndex
+    +getEditingIndex(): int
+    +setEditingIndex(newIndex: int)
+    +getCurrentQuestion(): Optional<Question>
+    +addQuestion(questionText: String, optionTexts: String[], correctIndex: int)
+    -addQuestion(newQuestion: Question)
+    +resetEditing()
+    +removeCurrentQuestion()
+    +forEachQuestion(consumer: Consumer<Question>)
+    +createQuiz(name: String): Optional<Quiz>
+  }
+  class QuizSession <<Singleton>> {
+    -static QuizSession instance
+    -Question currentQuestion
+    -int currentScore
+    -int totalQuestions
+    -boolean isFinished
+    -int scoreIncrement
+    -boolean isCorrect
+    +int pointsPerQuestion
+    -long startTimeMillis
+    -long endTimeMillis
+    -int START_TIME_SCORE_SECONDS
+    -int END_TIME_SCORE_SECONDS
+    -int FINAL_SCORE_AFTER_SCORE
+    +<u>getInstance(): QuizSession</u>
+    +getCurrentScore(): int
+    +getScoreIncrement(): int
+    +getTotalQuestions(): int
+    +isFinished(): bool
+    +isCorrect(): bool
+    +getCurrentQuestion(): Question
+    +nextQuestion(): Question
+    +submitAnswer(optionId: UUID)
+    +setQuiz(quiz: Quiz)
+    -reset()
+    #calculateScoreIncrement(start: long, end: long): int
+    -linearFunc(x: float): int
+  }
+  class RemoteQuizAccess{
+    -String quizEndPoint
+    -URI baseURI
+    -ObjectMapper mapper
+    +getQuizNamesRemote(): List<String>
+    +getRemoteQuiz(quizName: String): Quiz
+    +saveRemoteQuiz(quiz: Quiz): Optional<Integer>
+    +deleteRemoteQuiz(quizName: String): Optional<Integer>
+    -getQuizzesUrl(): URL
+    -getQuizUrl(name: String): URL
+    -sendDate(connection: HttpURLConnection, data: Object)
+    -readData(connection: HttpURLConnection, type: Class<T>): <T>
+    -openConnection(url: URL, method: String): HttpURLConnection
+    -closeConnection(connection: HttpURLConnection): Optional<Integer>
+  }
+}
+package "core" {
+  class DummyQuizData 
+  class Quiz {
+    -List<Question> questions
+    -String name
+    +getName(): String
+    +iterator(): Iterator<Question>
+    +getQuestions(): List<Question>
+  }
+  class Question {
+    -String questionText
+    -UUID correctOptionId
+    -Option[] options
+    +getCorrectOption(): Option
+    +getCorrectOptionId(): UUID
+    +getOptions(): Option[]
+    +getQuestionText(): String
+    +containsOptionId(id: UUID): bool
+    +equals(Object: object): bool
+    +hashCode(): int
+  }
+  class Option {
+    -String text
+    -UUID id
+    +getText(): String
+    +getId(): UUID
+    +equals(object: Object): bool
+  }
+}
+package "ui" {
+  interface Controller
+  class Main {
+    +enum Page
+    +getController(): Controller
+    +getScene(): Scene
+    +start(stage: Stage)
+    +setup()
+    #setPage(Page page)
+    -loadFxml(string fxml): Parent
+    +main(args: String[])
+  }
+  
+  class HomeController {
+    -QuizSession session
+    +handleLoadQuiz()
+    +handleCreateQuiz()
+    +handleDeleteQuiz()
+  }
+  class QuizPlayerController {
+    -QuizSession session
+    -QuizPlayerViewHelper viewHelper
+    -boolean answered
+    +initialize(location: URL, resources: ResourceBundle)
+    +handleAnswer(event: ActionEvent)
+    +handleNext(event: ActionEvent)
+    -render()
+  }
+  class QuizPlayerViewHelper {
+    -QuizSession session
+    -int OPTION_COUNT
+    +renderAnswerButtons(options: Option[], answered: boolean)
+    +renderFinished(score: int, total: int)
+    +renderFeedbackLabel(answered: boolean, isCorrect: boolean)
+    +renderQuestionLabel(question: Question)
+    +renderNextButton(answered: boolean)
+  }
+  class DialogUtil{
+    +<u>showAlert(type: AlertType, title: String, content: String)</u>
+  }
+  class CreateQuizController {
+    -QuizFactory factory
+    -CreateQuizViewHelper viewHelper
+    +initialize(location: URL, resources: ResourceBundle)
+    -validateAndCleanQuestion(questionText: String ,optionTexts: String[], correctIndex: int)
+    -editingIndexChanged(noneSelected: boolean)
+    +handleAddQuestion(event: ActionEvent)
+    +handleRemoveQuestion()
+    +handleSaveQuiz()
+    +handleBack()
+    -clearEditingMode()
+    -updateListView()
+  }
+  class CreateQuizViewHelper {
+    -int OPTION_COUNT
+    +clearFields()
+    +getCorrectIndex(): int
+    +getOptionTexts(): String[]
+    +loadQuestion(question: Question)
+    +clearEditingMode()
+  }
+  class QuizPickerController{
+    +enum Mode
+    -Mode mode
+    -Stage stage
+    -string quizName
+    -RemoteQuizAccess remote
+    +initalize(location: URL, resources: ResourceBundle)
+    +getRemoteQuiz(): Optional<Quiz>
+    +saveRemoteQuiz(quiz: Quiz): bool
+    +deleteRemoteQuiz(): bool
+    -getTitle(): String
+    -updateUi()
+    +getQuizName(): Optional<Quiz>
+    +setQuizName(newResult: Optional<String>)
+    -handleSelect()
+    -handleCancel()
+    -updateQuizList()
+  }
+  class QuizPickerLauncher{
+    -RemoteQuizAccess remote
+    -showCustomPicker(window: Window, mode: QuizPickerController.Mode, title: String): QuizPickerController
+    +getQuiz(window: Window): Optional<Quiz>
+    +createQuiz(window: window, quizFactory: QuizFactory): bool
+    +deleteQuiz(window: Window): bool
+  }
+}
+Interface Iterable
+
+Quiz ..|> Iterable
+Quiz "1" o-- "*" Question
+Question "1" o-- "1..4" Option
+QuizFactory "1" o-- "*" Question
+QuizSession "1" o-- "0..1" Quiz
+
+Controller <|.. HomeController
+Controller <|.. QuizPlayerController
+Controller <|.. CreateQuizController
+
+Main --|> Application
+
+HomeController --> QuizSession
+
+QuizPlayerController --> QuizSession
+QuizPlayerViewHelper "1" --* "1" QuizPlayerController
+
+CreateQuizController "1" *-- "1" QuizFactory
+CreateQuizViewHelper "1" --* "1" CreateQuizController
+
+QuizPickerLauncher "1" *-- QuizPickerController
+QuizPickerController "1" *-- RemoteQuizAccess
+
+@enduml

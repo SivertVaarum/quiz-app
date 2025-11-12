@@ -1,0 +1,24 @@
+name: Custom
+description: Template for custom blank issue
+projects: ["IT1901-2025-groups/5"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Issue Description
+      description: Describe your issue here.
+      placeholder: Provide details about the issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: userstory
+    attributes:
+      label: Userstory
+      description: What Userstory is this relevant to
+      multiple: true
+      options:
+        - "#92 (Userstory 1, start quiz)"
+        - "#94 (Userstory 2, answer question)"
+        - "#80 (Userstory 3, create quiz)"
+        - "#79 (Userstory 4, time based scoring)"
+        - "#78 (Userstory 5, review results)"
