@@ -1,0 +1,18 @@
+type(scope): <short title> (#num)
+
+<longer desc of changes>
+
+# Optionally if coauthored use line below
+#Co-authored-by: name <name@stud.ntnu.no>
+#
+# Here is a list of types for conventional commits:
+# feat: A new feature
+# fix: A bug fix
+# docs: Documentation only changes
+# style: Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)
+# refactor: A code change that doesn't affect behaviour
+# perf: A code change that improves performance
+# test: Adding missing tests or correcting existing tests
+# build: Changes to build system, mostly pom files
+# ci: Changes to our ci, if we ever add it
+# chore: Other changes that don't modify src or test files

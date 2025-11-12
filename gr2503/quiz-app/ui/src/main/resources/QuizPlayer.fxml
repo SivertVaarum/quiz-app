@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ui.pages.player.QuizPlayerController" stylesheets="@AppStyle.css"
+            prefWidth="600" prefHeight="400">
+    <children>
+        <VBox AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0"
+              spacing="20">
+            <!-- padding som Insets -->
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+            <!-- Questions -->
+            <Label fx:id="questionLabel" wrapText="true" id="questionHeader" VBox.vgrow="NEVER" text="Her kommer spørsmålene!"/>
+            <HBox spacing="8" alignment="CENTER">
+                <Label fx:id="feedbackLabel" id="feedback" wrapText="true" VBox.vgrow="NEVER"
+                        text="" maxWidth="Infinity" alignment="CENTER" textAlignment="CENTER" HBox.hgrow="ALWAYS"/>
+                <Label fx:id = "pointsLabel" id="feedback" wrapText = "true" VBox.vgrow="never"
+                         text="" maxWidth="Infinity" alignment="CENTER" textAlignment="CENTER" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="nextButton" text="→" onAction="#handleNext"
+                        visible="false" prefWidth="50" prefHeight="50"
+                        styleClass="next-button"/>
+            </HBox>
+
+            <!-- Spacer -->
+            <Region VBox.vgrow="ALWAYS"/>
+            <!-- Answer buttons (2x2) -->
+            <GridPane hgap="12" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50"/>
+                    <ColumnConstraints percentWidth="50"/>
+                </columnConstraints>
+                <Button fx:id="answer1" text="Svar 1" onAction="#handleAnswer" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                        maxWidth="Infinity" prefHeight="60" styleClass="answer-button"/>
+                <Button fx:id="answer2" text="Svar 2" onAction="#handleAnswer" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                        maxWidth="Infinity" prefHeight="60" styleClass="answer-button"/>
+                <Button fx:id="answer3" text="Svar 3" onAction="#handleAnswer" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                        maxWidth="Infinity" prefHeight="60" styleClass="answer-button"/>
+                <Button fx:id="answer4" text="Svar 4" onAction="#handleAnswer" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                        maxWidth="Infinity" prefHeight="60" styleClass="answer-button"/>
+            </GridPane>
+        </VBox>
+    </children>
+</AnchorPane>

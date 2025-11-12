@@ -1,0 +1,61 @@
+@startuml package-diagram
+skinparam linetype ortho
+left to right direction
+skinparam packageStyle rectangle
+skinparam ArrowThickness 1.2
+skinparam defaultFontName Consolas
+skinparam nodesep 180
+skinparam ranksep 200
+skinparam rectangle {
+  BackgroundColor #eaf3ff
+  BorderColor #467fcf
+  FontStyle bold
+}
+
+package "quiz-app\n(parent POM)" as QuizApp {
+
+  package "Distribution" as Dist {
+    rectangle "make-package" as Packaging
+  }
+
+  package "Integration Test" as TestLayer {
+    rectangle "quiz-integration-test" as IT
+  }
+
+  package "Client-UI" as ClientUI {
+    rectangle "quiz-ui" as Ui
+  }
+
+  package "Client Logic" as ClientShared {
+    rectangle "quiz-client-logic" as ClientLogic
+  }
+
+  package "Service layer" as Service {
+    rectangle "quiz-rest" as Rest
+  }
+
+  package "Server persistence" as Data {
+    rectangle "quiz-persistence" as Persistence
+  }
+
+  together {
+    package "Domain (Used by all)" as Domain {
+      rectangle "quiz-core" as Core
+    }
+
+    package "Jacoco Collector (Collects from all)" as Collector {
+      rectangle "jacoco-collector" as JocCol
+    }
+  }
+}
+
+Packaging -down-> Ui : builds\nclient package
+Packaging -down-> Rest : builds\nserver package
+
+Ui -down-> ClientLogic : uses\nfor logic
+
+Rest -down-> Persistence : uses\nQuizStorage
+
+IT -up-> ClientLogic : tests\ncommunication with server
+IT -up-> Rest : runs\nREST-API for client logic
+@enduml

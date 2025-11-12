@@ -1,0 +1,6 @@
+<FindBugsFilter>
+	<!-- Not necessary, just a headache -->
+	<Match>
+		<Bug pattern="CT_CONSTRUCTOR_THROW" />
+	</Match>
+</FindBugsFilter>
